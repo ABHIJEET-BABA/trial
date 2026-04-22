@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: bookings
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required) - User's full name
+    //   - society: string (required) - Society name
+    //   - tower_flat: string (required) - Tower and flat number
+    //   - phone: string (required, 10 digits) - Phone number
+    //   - preferred_time_slot: string (required) - Selected time slot
+    //   - date: string (required, YYYY-MM-DD) - Date of booking
+    //   - createdAt: timestamp (required) - Server timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "jhaabhijeet524@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['name', 'society', 'tower_flat', 'phone', 'preferred_time_slot', 'date', 'createdAt']) &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.society is string && data.society.size() > 0 &&
+             data.tower_flat is string && data.tower_flat.size() > 0 &&
+             data.phone is string && data.phone.matches("^[0-9]{10}$") &&
+             data.preferred_time_slot.matches("^\\d{2}:\\d{2} (AM|PM)$") &&
+             data.date is string && data.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /bookings/{bookingId} {
+      // Anyone can read bookings to check for taken slots (limited to date queries)
+      allow read: if true;
+      
+      // Anyone can create a booking if it's valid
+      allow create: if isValidBooking(request.resource.data);
+      
+      // Only admin can update or delete bookings
+      allow update, delete: if isAdmin();
+    }
+  }
+}

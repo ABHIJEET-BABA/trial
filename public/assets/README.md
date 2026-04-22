@@ -1,0 +1,1 @@
+# Folder for perfume images

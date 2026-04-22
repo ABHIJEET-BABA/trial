@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A perfume trial booking request",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "User's full name" },
+        "society": { "type": "string", "description": "Society name in Sector 78" },
+        "tower_flat": { "type": "string", "description": "Tower and flat number" },
+        "phone": { "type": "string", "description": "10-digit phone number" },
+        "preferred_time_slot": { "type": "string", "description": "Selected time slot" },
+        "date": { "type": "string", "format": "date", "description": "Date of booking (YYYY-MM-DD)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of booking" }
+      },
+      "required": ["name", "society", "tower_flat", "phone", "preferred_time_slot", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of trial bookings"
+    }
+  }
+}
